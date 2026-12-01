@@ -1,72 +1,123 @@
-import math
 import sys
-max_range=10000
-a=0
-b=0
-c=0
-print('Для вывода справки о программе напишите в терминале: python mathtool.py --help')
+from calc import equation, integration, series, stats
+from cli import build_parser
 
-if '--help' in sys.argv:
-    print('''Справка: mathtool - решение уравнений вида ax^2+bx+c=0 
-    Использование: python mathtool.py 
-    Вывод справки: python mathtool.py --help 
-    ввод коэффициентов с клавиатуры 
-    python mathtool.py solve -a 1 -b -3 -c 2 решение с заданными коэффицентами 
-    Коэффициенты A, B, C - целые числа, по модулю не превышающие 10000''')
-    sys.exit(0)
-# запрос необходимых данных у пользователя. Обработка недопустимого формата данных.
-if len(sys.argv)>=7:
-    if sys.argv[2]=='-a' and sys.argv[4]=='-b' and sys.argv[6]=='-c' and len(sys.argv) == 8:
+
+def read_coefficients():
+    values = []
+    for name in ("A", "B", "C"):
+        raw = input(f"Введите {name}: ")
         try:
-            a=int(sys.argv[3])
-            b=int(sys.argv[5])
-            c=int(sys.argv[7])
-            if abs(a)>max_range or abs(b)>max_range or abs(c)>max_range:
-                print('Ошибка: значение вне допустимого диапазона; код возврата 1', file=sys.stderr)
-                sys.exit(1)
-        except ValueError:
-            print('Ошибка: коэффицент не является целым числом; код возврата 1', file=sys.stderr)
-            sys.exit(1)
+            values.append(int(raw))
+        except ValueError as err:
+            raise ValueError("коэффициент не является целым числом") from err
+    return values
+
+
+def handle_solve(args):
+    coeffs = (args.a, args.b, args.c)
+    if all(value is None for value in coeffs):
+        a, b, c = read_coefficients()
+    elif any(value is None for value in coeffs):
+        raise ValueError("укажите все три коэффициента либо ни одного")
     else:
-        print('error unknown cmd')
-        sys.exit(1)
-elif 2<len(sys.argv)<7:
-    print('', file=sys.stderr)
-else:
+        a, b, c = coeffs
+
+    kind, discriminant, roots = equation.solve(a, b, c)
+    print(f"Уравнение {kind}")
+    if discriminant is not None:
+        print(f"Дискриминант: {discriminant}")
+
+    if not roots:
+        print("Действительных корней нет")
+    elif len(roots) == 1:
+        print(f"x = {roots[0]:.3f}")
+    else:
+        print(f"x1 = {roots[0]:.3f}")
+        print(f"x2 = {roots[1]:.3f}")
+    return 0
+
+
+def parse_stream(stream):
+    values = []
+    for line in stream:
+        for word in line.split():
+            try:
+                values.append(float(word))
+            except ValueError as err:
+                raise ValueError(f"{word} не является числом") from err
+    return values
+
+
+def read_numbers(path):
+    if path is not None:
+        try:
+            with open(path, encoding="utf-8-sig") as handle:
+                values = parse_stream(handle)
+        except OSError as err:
+            raise OSError("файл не открывается") from err
+    else:
+        values = parse_stream(sys.stdin)
+
+    stats.validate_numbers(values)
+    return values
+
+
+def handle_stats(args):
+    values = read_numbers(args.input)
+    for label, function, fmt in stats.REPORT:
+        result = function(values)
+        if result is None:
+            print(f"{label}: НЕ СУЩЕСТВУЕТ")
+        else:
+            print(f"{label}: {result:{fmt}}")
+    return 0
+
+
+def handle_series(args):
+    term_func, formula = series.FORMULAS[args.func]
+    if args.terms is not None:
+        total, count = series.sum_by_terms(term_func, args.terms)
+    else:
+        total, count = series.sum_by_eps(term_func, args.eps)
+
+    print(formula)
+    print(f"Слагаемых: {count}")
+    print(f"Сумма ряда: {total:.{series.DIGITS}f}")
+    return 0
+
+
+def handle_integrate(args):
+    formula, result = integration.integrate(
+        args.func, args.start, args.to, args.steps
+    )
+    print(formula)
+    print(f"Значение интеграла: {result:.4f}")
+    return 0
+
+
+HANDLERS = {
+    "solve": handle_solve,
+    "stats": handle_stats,
+    "series": handle_series,
+    "integrate": handle_integrate,
+}
+
+
+def main(argv):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.command is None:
+        parser.print_help()
+        return 0
+
     try:
-        a=int(input("введите коэффицент а:"))
-        if abs(a)>max_range:
-            print('Ошибка: значение вне допустимого диапазона; код возврата 1', file=sys.stderr)
-            sys.exit(1)
-        b=int(input("введите коэффицент b:"))
-        if abs(b)>max_range:
-             print('Ошибка: значение вне допустимого диапазона; код возврата 1', file=sys.stderr)
-             sys.exit(1)
-        c=int(input("введите коэффицент c:"))
-        if abs(c)>max_range:
-            print('Ошибка: значение вне допустимого диапазона; код возврата 1', file=sys.stderr)
-            sys.exit(1)
-    except ValueError:
-            print('Ошибка: коэффицент не является целым числом; код возврата 1', file=sys.stderr)
-            sys.exit(1)
-    # вид уравнения
-if a==0:
-#Линейное    
-    if b!=0:
-        print(f'Линейное уравнение: x={-c//b:3f}')
-    else:
-        print('Не уравнение: неизвестного нет; код возврата 1', file=sys.stderr)
-        sys.exit(1)
-#квадратное
-else:
-    D=b**2-4*a*c
-    print(f'Квадратное; D={D};')
-    if D>0:
-        x1=((-b+math.sqrt(D))/2*a)
-        x2=((-b-math.sqrt(D))/2*a)
-        print(f'x1={x1:.3f}\nx2={x2:.3f}')
-    elif D==0:
-        x=-b/(2*a)
-        print(f'x={x:.3f}')
-    else:
-        print('Действительных корней нет')
+        return HANDLERS[args.command](args)
+    except (ValueError, OSError) as error:
+        print(f"ОШИБКА: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
