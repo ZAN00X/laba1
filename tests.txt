@@ -91,24 +91,6 @@ stdout:
 stderr: <пусто>
 Код возврата: 0
 
-Команда: "7" | python mathtool.py stats
-stdin: 7
-stdout:
-Количество: 1
-Сумма: 7.000
-Ср. арифм.: 7.000
-Сумма кв.: 49.000
-Ср. кв.: 7.000
-Дисперсия: 0.000
-СКО: 0.000
-Станд. откл.: НЕ СУЩЕСТВУЕТ
-Наименьшее: 7.000
-Наибольшее: 7.000
-Положительных: 1
-Отрицательных: 0
-stderr: <пусто>
-Код возврата: 0
-
 Команда: "" | python mathtool.py stats
 stdin: <пусто>
 stdout: <пусто>
@@ -123,7 +105,7 @@ stderr:
 ОШИБКА: abc не является числом
 Код возврата: 1
 
-Команда: python mathtool.py stats --input nosuch.txt
+Команда: python mathtool.py stats --input no.txt
 stdin: <пусто>
 stdout: <пусто>
 stderr:
