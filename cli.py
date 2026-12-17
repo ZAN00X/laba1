@@ -1,16 +1,22 @@
+"""Настройка разбора параметров командной строки."""
+
 import argparse
+from calc.arrays import MAX_VALUE, MIN_VALUE
 from calc.integration import FUNCTIONS
 from calc.series import FORMULAS
+from calc.sorting import METHODS
 
 
 def build_parser():
+    """Создаёт и настраивает разборщик параметров для всех команд приложения."""
     parser = argparse.ArgumentParser(
         prog="mathtool",
-        description="Расчёты над уравнениями и числовыми последовательностями",
+        description="Расчёты над уравнениями, числовыми последовательностями и массивами",
         allow_abbrev=False,
     )
     subparsers = parser.add_subparsers(dest="command", title="команды")
 
+    # Команда solve
     solve_parser = subparsers.add_parser(
         "solve",
         help="решение линейного или квадратного уравнения",
@@ -21,6 +27,7 @@ def build_parser():
     solve_parser.add_argument("-b", type=int, help="коэффициент B")
     solve_parser.add_argument("-c", type=int, help="коэффициент C")
 
+    # Команда stats
     stats_parser = subparsers.add_parser(
         "stats",
         help="вычисление показателей числовой последовательности",
@@ -29,6 +36,7 @@ def build_parser():
     )
     stats_parser.add_argument("--input", help="путь к файлу с числами")
 
+    # Команда series
     series_parser = subparsers.add_parser(
         "series",
         help="вычисление суммы числового ряда",
@@ -49,6 +57,7 @@ def build_parser():
         "--eps", type=float, help="точность вычисления (0 < eps <= 0.0001)"
     )
 
+    # Команда integrate
     integrate_parser = subparsers.add_parser(
         "integrate",
         help="численное интегрирование функции",
@@ -79,6 +88,78 @@ def build_parser():
         type=int,
         required=True,
         help="количество шагов разбиения (от 1 до 100000)",
+    )
+
+    # Команда fill
+    fill_parser = subparsers.add_parser(
+        "fill",
+        help="генерация списка случайных целых чисел",
+        description="Создание массива случайных целых чисел",
+        allow_abbrev=False,
+    )
+    fill_parser.add_argument(
+        "-c", "--count", type=int, required=True, help="количество элементов"
+    )
+    fill_parser.add_argument(
+        "--min",
+        dest="low",
+        type=int,
+        default=MIN_VALUE,
+        help="нижняя граница значений",
+    )
+    fill_parser.add_argument(
+        "--max",
+        dest="high",
+        type=int,
+        default=MAX_VALUE,
+        help="верхняя граница значений",
+    )
+    fill_parser.add_argument(
+        "--seed", type=int, default=None, help="начальное значение генератора"
+    )
+    fill_parser.add_argument(
+        "-o", "--output", default=None, help="файл для сохранения массива"
+    )
+
+    # Команда sort
+    sort_parser = subparsers.add_parser(
+        "sort",
+        help="сортировка массива целых чисел",
+        description="Сортировка списка целых чисел выбранным методом",
+        allow_abbrev=False,
+    )
+    sort_parser.add_argument(
+        "-m",
+        "--method",
+        required=True,
+        choices=sorted(METHODS),
+        help="метод сортировки",
+    )
+    sort_parser.add_argument(
+        "--order",
+        choices=("asc", "desc"),
+        default="asc",
+        help="направление сортировки",
+    )
+    sort_parser.add_argument(
+        "-i", "--input", default=None, help="файл с исходным массивом"
+    )
+    sort_parser.add_argument(
+        "-o", "--output", default=None, help="файл для отсортированного массива"
+    )
+
+    # Команда search
+    search_parser = subparsers.add_parser(
+        "search",
+        help="двоичный поиск в отсортированном массиве",
+        description="Поиск элемента в массиве по возрастанию",
+        allow_abbrev=False,
+    )
+    search_parser.add_argument(
+        "-v", "--value", type=int, required=True, help="искомое целое число"
+    )
+    search_parser.add_argument(
+        "-i", "--input", default=None, help="файл с массивом по возрастанию"
     )
 
     return parser

@@ -1,3 +1,5 @@
+"""Статистические показатели числовой последовательности."""
+
 import math
 
 MAX_COUNT = 20
@@ -5,12 +7,14 @@ MAX_ABS = 10000.0
 
 
 def validate_numbers(values):
+    """Проверяет длину списка, конечность и диапазон всех чисел."""
     if not values:
         raise ValueError("последовательность пуста")
     if len(values) > MAX_COUNT:
-        raise ValueError("количество чисел превышает 20")
+        raise ValueError(f"количество чисел превышает {MAX_COUNT}")
 
     for value in values:
+        # Отдельно отсекаем NaN и бесконечности.
         if not math.isfinite(value):
             raise ValueError("число не является конечным")
         if abs(value) > MAX_ABS:
@@ -18,10 +22,12 @@ def validate_numbers(values):
 
 
 def count(values):
+    """Возвращает количество элементов."""
     return len(values)
 
 
 def total_sum(values):
+    """Вычисляет сумму элементов."""
     result = 0.0
     for value in values:
         result += value
@@ -29,10 +35,12 @@ def total_sum(values):
 
 
 def mean(values):
+    """Вычисляет среднее арифметическое."""
     return total_sum(values) / len(values)
 
 
 def sum_squares(values):
+    """Вычисляет сумму квадратов элементов."""
     result = 0.0
     for value in values:
         result += value * value
@@ -40,10 +48,13 @@ def sum_squares(values):
 
 
 def rms(values):
+    """Вычисляет среднее квадратическое."""
     return math.sqrt(sum_squares(values) / len(values))
 
 
 def sum_sq_dev(values):
+    """Вычисляет сумму квадратов отклонений от среднего в два прохода."""
+    # Сначала находим среднее, чтобы избежать потери точности при вычитании.
     avg = mean(values)
     result = 0.0
     for value in values:
@@ -53,20 +64,24 @@ def sum_sq_dev(values):
 
 
 def variance(values):
+    """Вычисляет дисперсию по N."""
     return sum_sq_dev(values) / len(values)
 
 
 def rms_dev(values):
+    """Вычисляет среднее квадратическое отклонение (СКО)."""
     return math.sqrt(variance(values))
 
 
 def std_dev(values):
+    """Вычисляет стандартное отклонение по N - 1 или None при N < 2."""
     if len(values) < 2:
         return None
     return math.sqrt(sum_sq_dev(values) / (len(values) - 1))
 
 
 def minimum(values):
+    """Находит наименьшее значение в списке."""
     result = values[0]
     for value in values:
         if value < result:
@@ -75,6 +90,7 @@ def minimum(values):
 
 
 def maximum(values):
+    """Находит наибольшее значение в списке."""
     result = values[0]
     for value in values:
         if value > result:
@@ -83,6 +99,7 @@ def maximum(values):
 
 
 def count_positive(values):
+    """Считает количество положительных чисел."""
     result = 0
     for value in values:
         if value > 0:
@@ -91,6 +108,7 @@ def count_positive(values):
 
 
 def count_negative(values):
+    """Считает количество отрицательных чисел."""
     result = 0
     for value in values:
         if value < 0:
@@ -98,6 +116,7 @@ def count_negative(values):
     return result
 
 
+# Таблица вывода: (подпись, функция, формат).
 REPORT = [
     ("Количество", count, "d"),
     ("Сумма", total_sum, ".3f"),
